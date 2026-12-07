@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEMs System Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f7f5;--panel:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e3e3e0;--accent:#2f5bd3;--accent-soft:#e8eefc;--c2:#1a7f4b;--c2s:#e6f5ec;--c3:#b54708;--c3s:#fef3e7;--c4:#8a3ffc;--c4s:#f1e8ff;--code:#f1f1ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--panel:#1b1b1f;--ink:#ececf0;--muted:#9a9aa3;--line:#2c2c33;--accent:#7d9cff;--accent-soft:#1f2740;--c2:#5bd08f;--c2s:#14301f;--c3:#f5a35c;--c3s:#3a2615;--c4:#c49bff;--c4s:#2a1d40;--code:#25252b}}
+:root[data-theme="dark"]{--bg:#121214;--panel:#1b1b1f;--ink:#ececf0;--muted:#9a9aa3;--line:#2c2c33;--accent:#7d9cff;--accent-soft:#1f2740;--c2:#5bd08f;--c2s:#14301f;--c3:#f5a35c;--c3s:#3a2615;--c4:#c49bff;--c4s:#2a1d40;--code:#25252b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "IBM Plex Sans Thai",system-ui,sans-serif}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;background:var(--code);padding:1px 6px;border-radius:5px}
+.wrap{display:grid;grid-template-columns:230px 1fr;max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 16px;border-right:1px solid var(--line)}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:14px}
+nav a:hover{background:var(--accent-soft);color:var(--accent)}
+nav .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 8px 4px;font-weight:600}
+main{padding:40px 48px 90px;min-width:0}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:25px;margin:60px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:30px 0 8px}
+p{margin:8px 0}
+.lead{font-size:17px;color:var(--muted);max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}
+.sys{border-top:4px solid var(--accent);padding-top:14px}
+.sys.s2{border-top-color:var(--c2)}.sys.s3{border-top-color:var(--c3)}.sys.s4{border-top-color:var(--c4)}
+.sys h3{margin:0 0 2px;font-size:20px}
+.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:500;margin-right:4px}
+.s2 .tag{background:var(--c2s);color:var(--c2)}.s3 .tag{background:var(--c3s);color:var(--c3)}.s4 .tag{background:var(--c4s);color:var(--c4)}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--code);font-size:13px;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;overflow-x:auto}
+.diagram .mermaid{min-width:560px;text-align:center}
+.cap{font-size:13.5px;color:var(--muted);margin:-4px 0 12px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:13px}
+.note{background:var(--c3s);border-left:3px solid var(--c3);padding:10px 14px;border-radius:6px;margin:14px 0;font-size:14.5px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.who span{font-size:13px;background:var(--code);border-radius:8px;padding:2px 10px}
+@media (max-width:860px){.wrap{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px}main{padding:24px 16px 70px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="grp">ภาพรวม</div>
+  <a href="#what">1. ระบบนี้คืออะไร</a>
+  <a href="#map">2. แผนที่ระบบ</a>
+  <a href="#who">3. ใครใช้อะไร</a>
+  <div class="grp">แต่ละระบบ</div>
+  <a href="#gear">4. Gear + UMS</a>
+  <a href="#sam">5. SAM สัมมนา</a>
+  <a href="#ams">6. AMS แบบประเมิน</a>
+  <a href="#oppms">7. OPPMS (PSP)</a>
+  <div class="grp">ข้ามระบบ</div>
+  <a href="#links">8. ระบบเชื่อมกันยังไง</a>
+  <a href="#shared">9. ส่วนกลางที่ใช้ร่วมกัน</a>
+  <a href="#legacy">10. ของที่ดูเป็นซาก</a>
+</nav>
+<main>
+
+<h1>ระบบนี้ทำอะไรบ้าง — แตกเป็นชิ้น</h1>
+<p class="lead">โปรเจกต์ <code>seminar</code> ดูเหมือนเว็บเดียว แต่จริงๆ คือ <b>ระบบ 4 ตัวที่ใช้ประตูทางเข้าร่วมกัน</b> ของภาควิชา หน้านี้อธิบายแต่ละตัวว่าใช้ทำอะไร ใครใช้ และทำงานเป็นขั้นตอนอย่างไร (รายละเอียดเชิงเทคนิคอยู่ใน <code>system-spec.html</code>)</p>
+
+<h2 id="what">1. ระบบนี้คืออะไร</h2>
+<p>นึกภาพเป็น <b>อาคารเดียวที่มี 4 ห้องทำงาน</b> เข้าทางประตูหน้าเดียวกัน ล็อกอินครั้งเดียว แล้วเห็นเฉพาะห้องที่ตัวเองมีสิทธิ์</p>
+<div class="grid">
+  <div class="card sys"><h3>SAM</h3><span class="tag">ระบบหลัก</span><p><b>ระบบจัดการรายวิชาสัมมนา</b> — ดูแลนิสิตตั้งแต่ส่งหัวข้อ จองรอบ ขึ้นนำเสนอ จนตัดเกรด</p><p class="muted">ฐานข้อมูล <code>tsp_samdb</code> · 65 หน้าใช้งาน</p></div>
+  <div class="card sys s2"><h3>AMS</h3><span class="tag">ประเมิน</span><p><b>ระบบสร้างและเก็บแบบประเมิน</b> — ออกแบบฟอร์ม กำหนดรอบ ให้คนมาตอบ แล้วสรุปรายงาน ใช้ให้คะแนนสัมมนาด้วย</p><p class="muted">ฐานข้อมูล <code>tsp_amsdb</code> · 52 หน้าใช้งาน</p></div>
+  <div class="card sys s3"><h3>OPPMS</h3><span class="tag">วิชาเขียนโปรแกรม</span><p><b>ระบบบันทึกกระบวนการพัฒนาซอฟต์แวร์ส่วนบุคคล (PSP)</b> — จับเวลา บันทึกข้อผิดพลาด ประมาณขนาดงาน</p><p class="muted">ฐานข้อมูล <code>tsp58_oppms</code> · 18 หน้าใช้งาน</p></div>
+  <div class="card sys s4"><h3>Gear + UMS</h3><span class="tag">แกนกลาง</span><p><b>ประตูทางเข้าและระบบจัดการผู้ใช้</b> — ล็อกอิน เลือกระบบ จัดการบัญชี กลุ่ม เมนู และสิทธิ์ ทุกระบบพึ่งตัวนี้</p><p class="muted">ฐานข้อมูล <code>ums_tsp</code> · 28 หน้าใช้งาน</p></div>
+</div>
+<p class="muted">จำนวนหน้านับจาก controller ที่ใช้งานจริง ไม่รวมไฟล์ทดลอง/สำรอง</p>
+
+<h2 id="map">2. แผนที่ระบบ</h2>
+<div class="diagram"><pre class="mermaid">
+flowchart TB
+  P["ผู้ใช้ทุกกลุ่ม<br/>นิสิต · อาจารย์ · ผู้จัดการรายวิชา · แอดมิน"] --> G
+  G["ประตูทางเข้า Gear<br/>ล็อกอิน แล้วเลือกระบบ"] --> UMS
+  UMS[("UMS<br/>บัญชี · กลุ่ม · สิทธิ์ · เมนู")]
+  UMS -->|"มีสิทธิ์"| SAM["SAM<br/>จัดการสัมมนา"]
+  UMS -->|"มีสิทธิ์"| AMS["AMS<br/>แบบประเมิน"]
+  UMS -->|"มีสิทธิ์"| OPP["OPPMS<br/>PSP"]
+  UMS -->|"แอดมิน"| ADM["หน้าจัดการ UMS"]
+  SAM <-->|"คะแนนสัมมนา"| AMS
+  EXT["แอปมือถือ<br/>Android / Ionic"] -.-> SAM
+  EXT -.-> OPP
+  LDAP[("LDAP มหาวิทยาลัย")] -.->|"ตรวจรหัสผ่านสำรอง"| G
+</pre></div>
+<p class="cap">เส้นทึบ = การใช้งานหลัก · เส้นประ = ช่องทางเสริม</p>
+
+<h2 id="who">3. ใครใช้อะไร</h2>
+<div class="tw"><table>
+<tr><th>บทบาท</th><th>ระบบที่ใช้</th><th>ทำอะไรได้</th></tr>
+<tr><td><b>นิสิตผู้สัมมนา</b></td><td>SAM</td><td>ส่งหัวข้อ · จองรอบ · ขอเลื่อน · อัปโหลดเอกสาร · ดูคะแนนและเกรด</td></tr>
+<tr><td><b>อาจารย์ที่ปรึกษา</b></td><td>SAM, AMS</td><td>อนุมัติหัวข้อและการเลื่อน · ประเมินนิสิตในกลุ่ม</td></tr>
+<tr><td><b>ผู้จัดการรายวิชา</b></td><td>SAM</td><td>นำเข้านิสิต · จัดกลุ่ม/รอบ/ลำดับ · ดูรายงานเข้าเรียน · ตั้งเกณฑ์คะแนน</td></tr>
+<tr><td><b>กรรมการ / อาจารย์ผู้ฟัง</b></td><td>SAM, AMS</td><td>ให้คะแนนผู้นำเสนอและพิธีกรในห้อง</td></tr>
+<tr><td><b>นิสิต / อาจารย์วิชาโปรแกรม</b></td><td>OPPMS</td><td>นิสิตบันทึกงาน PSP · อาจารย์สั่งการบ้านและดูผล</td></tr>
+<tr><td><b>ผู้ตอบแบบประเมิน</b></td><td>AMS</td><td>ทำแบบประเมินรายวิชา อาจารย์ และอื่นๆ ตามรอบ</td></tr>
+<tr><td><b>เจ้าหน้าที่หน้างาน</b></td><td>SAM (attend)</td><td>ลงเวลาเข้า-ออกห้องสัมมนาด้วยรหัสนิสิต</td></tr>
+<tr><td><b>ผู้ดูแลระบบ</b></td><td>UMS</td><td>จัดการผู้ใช้ กลุ่ม เมนู สิทธิ์ และดู log ทั้งหมด</td></tr>
+<tr><td><b>บุคคลทั่วไป</b></td><td>SAM (public)</td><td>ค้นหาและดูหัวข้อสัมมนาที่เผยแพร่ โดยไม่ต้องล็อกอิน</td></tr>
+</table></div>
+
+<h2 id="gear">4. Gear + UMS — ประตูทางเข้าและบัญชี</h2>
+<p><b>ใช้ทำอะไร:</b> ยืนยันตัวตนครั้งเดียว แล้วบอกว่าใครเข้าระบบไหนได้ และเมนูไหนกดได้บ้าง</p>
+<h3>Flow: ตั้งแต่ล็อกอินจนเข้าระบบ</h3>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  A["เปิดเว็บ → หน้า Gear"] --> B{"มี session<br/>ล็อกอินอยู่?"}
+  B -- ไม่มี --> C["กรอกชื่อผู้ใช้ + รหัสผ่าน"]
+  C --> D{"ตรวจกับฐานข้อมูล UMS"}
+  D -- ผ่าน --> F
+  D -- ไม่ผ่าน --> E{"เปิด LDAP ไว้?"}
+  E -- ใช่ --> E2{"LDAP ผ่าน และมีชื่อใน UMS?"}
+  E2 -- ผ่าน --> F
+  E2 -- ไม่ผ่าน --> X["บันทึก log รหัสผิด<br/>กลับหน้าล็อกอิน"]
+  E -- ไม่ --> X
+  B -- มี --> F["หน้า Gear: ไอคอนระบบที่มีสิทธิ์<br/>(จากกลุ่มที่สังกัด)"]
+  F --> G["คลิกเลือกระบบ"]
+  G --> H["สร้างเมนูข้างจอ<br/>จากสิทธิ์ของกลุ่ม/ตัวบุคคล"]
+  H --> I["ใช้งานระบบนั้น"]
+</pre></div>
+<h3>UMS หลังบ้าน: ผู้ดูแลทำอะไรได้</h3>
+<div class="grid">
+  <div class="card"><b>ผู้ใช้</b><p class="muted">เพิ่ม/แก้/ลบบัญชี · นำเข้าจากระบบ HR หรือไฟล์ Excel · รีเซ็ตรหัสผ่าน · ลืมรหัสผ่านตอบคำถามลับหรือส่งอีเมล</p></div>
+  <div class="card"><b>กลุ่มและระบบ</b><p class="muted">กำหนดว่ามีกี่ระบบ แต่ละระบบมีกลุ่มบทบาทอะไร ใครสังกัดกลุ่มไหน</p></div>
+  <div class="card"><b>เมนูและสิทธิ์</b><p class="muted">สร้างต้นไม้เมนู เปิด/ปิด/แก้/ลบ รายกลุ่มหรือรายคน</p></div>
+  <div class="card"><b>รายงานและ log</b><p class="muted">ดูว่าใครเข้าเมื่อไหร่ ใครแก้สิทธิ์อะไร</p></div>
+</div>
+<div class="note"><b>กฎสิทธิ์ที่ควรรู้:</b> ระบบเป็นแบบ <b>"ทำได้หมด เว้นแต่มีแถวสั่งห้าม"</b> บัญชีใหม่ที่ยังไม่มีแถวจำกัดจึงเห็นและทำได้ทุกเมนูของกลุ่มที่สังกัด สิ่งที่ต้องกำหนดคือ <b>สังกัดกลุ่มไหน</b> เพราะเป็นตัวกำหนดว่าเห็นระบบไหนบน Gear</div>
+
+<h2 id="sam">5. SAM — ระบบจัดการรายวิชาสัมมนา</h2>
+<p><b>ปัญหาที่แก้:</b> วิชาสัมมนามีนิสิตจำนวนมาก ต้องคุมตั้งแต่หัวข้อ รอบนำเสนอ พิธีกร การเข้าเรียน ไปจนถึงคะแนน SAM รวมทุกอย่างไว้ที่เดียวแทนการใช้กระดาษและ Excel</p>
+<h3>ภาพใหญ่: เส้นทางของนิสิต 1 คนตลอดเทอม</h3>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  A["1 เตรียม<br/>ผู้จัดการนำเข้านิสิต<br/>จัดกลุ่ม + ธีม"] --> B["2 เสนอหัวข้อ<br/>นิสิตส่ง paper<br/>อาจารย์พิจารณา"]
+  B --> C["3 จัดรอบ<br/>สร้างรอบ จองรอบ<br/>จัดลำดับ + พิธีกร"]
+  C --> D["4 วันสัมมนา<br/>ลงเวลา นำเสนอ<br/>กรรมการประเมิน"]
+  D --> E["5 หลังสัมมนา<br/>ส่งเอกสาร + สไลด์"]
+  E --> F["6 สรุปผล<br/>รวมคะแนน → เกรด"]
+</pre></div>
+
+<h3>ขั้นที่ 1–2: เตรียมข้อมูล และเสนอหัวข้อ</h3>
+<ol class="steps">
+  <li><b>ผู้จัดการ</b>ตั้งธีมสัมมนาของปี และเกณฑ์คะแนน (หัวข้อ คะแนนเต็ม เปอร์เซ็นต์)</li>
+  <li><b>ผู้จัดการ</b>นำเข้ารายชื่อนิสิตจาก UMS แล้วจัดเข้ากลุ่ม (1 กลุ่ม = อาจารย์ที่ปรึกษา 1 คน มีโควตา)</li>
+  <li><b>นิสิต</b>ส่งหัวข้อ: กรอก paper ที่จะนำเสนอ พร้อมบทความอ้างอิงแบบวารสาร (Journal) หรือเอกสารประชุม (Proceeding) แนบไฟล์ได้ไม่เกิน 15 MB</li>
+  <li><b>อาจารย์ที่ปรึกษา</b>พิจารณา: <b>อนุมัติ</b> → ไปขั้นจัดรอบ · <b>ไม่อนุมัติ</b> → พร้อมคอมเมนต์ นิสิตแก้แล้วส่งใหม่ (นับเป็นครั้งที่ 2, 3…)</li>
+</ol>
+<div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> นำเข้าแล้ว
+  นำเข้าแล้ว --> ส่งหัวข้อแล้ว: นิสิตส่ง
+  ส่งหัวข้อแล้ว --> อนุมัติ: อาจารย์ผ่าน
+  ส่งหัวข้อแล้ว --> ไม่อนุมัติ: อาจารย์ไม่ผ่าน + คอมเมนต์
+  ไม่อนุมัติ --> ส่งหัวข้อแล้ว: แก้แล้วส่งใหม่
+  อนุมัติ --> [*]: ไปขั้นจัดรอบ
+</pre></div>
+
+<h3>ขั้นที่ 3: จัดรอบสัมมนา (จอง · ลำดับ · พิธีกร · เลื่อน)</h3>
+<ol class="steps">
+  <li><b>ผู้จัดการ</b>สร้างรอบสัมมนา (วันที่ จำนวนผู้นำเสนอ จำนวนพิธีกรครึ่งเช้า/บ่าย) และเปิดช่วงให้จอง</li>
+  <li><b>นิสิต</b>จองรอบที่จะนำเสนอ และรอบที่จะเป็นพิธีกร (ระบบเก็บเป็นการจองชั่วคราวก่อน)</li>
+  <li><b>ผู้จัดการ</b>ยืนยัน: ใส่นิสิตเข้ารอบ เรียงลำดับผู้นำเสนอ กำหนดพิธีกร ย้ายรอบได้ หรือปฏิเสธการนำเสนอได้</li>
+  <li>ถ้า<b>นิสิตมีเหตุต้องเลื่อน</b> → ยื่นคำขอเลื่อน เลือกรอบใหม่ + เหตุผล → <b>อาจารย์</b>อนุมัติ/ไม่อนุมัติ → ถ้าอนุมัติ ระบบย้ายนิสิตไปรอบใหม่และต่อท้ายคิว</li>
+</ol>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  actor N as นิสิต
+  actor M as ผู้จัดการ
+  actor T as อาจารย์ที่ปรึกษา
+  participant S as ระบบ SAM
+  M->>S: สร้างรอบ + เปิดช่วงจอง
+  N->>S: จองรอบนำเสนอ / รอบพิธีกร
+  M->>S: ยืนยันลำดับ + พิธีกร
+  opt ต้องการเลื่อน
+    N->>S: ขอเลื่อน (รอบใหม่ + เหตุผล)
+    T->>S: อนุมัติหรือไม่
+    S->>S: ถ้าอนุมัติ ย้ายรอบ ต่อท้ายคิว
+  end
+</pre></div>
+
+<h3>ขั้นที่ 4: วันสัมมนา</h3>
+<ol class="steps">
+  <li><b>เจ้าหน้าที่</b>ลงเวลา<b>เข้า</b>: กรอก/สแกนรหัสนิสิต ระบบเทียบกับ<b>เวลาตัดสาย</b>ของวันนั้น → ตรงเวลา หรือ สาย (แสดงรูปนิสิตล่าสุด 3 คนบนจอ)</li>
+  <li><b>นิสิต</b>นำเสนอ · <b>พิธีกร</b>ดำเนินรายการ</li>
+  <li><b>กรรมการ</b>กรอกแบบประเมินในห้อง (ผ่านหน้า Evaluation / แบบประเมินของ AMS) ให้คะแนนผู้นำเสนอ และพิธีกร</li>
+  <li><b>เจ้าหน้าที่</b>ลงเวลา<b>ออก</b></li>
+</ol>
+
+<h3>ขั้นที่ 5–6: หลังสัมมนา และสรุปผล</h3>
+<ol class="steps">
+  <li><b>นิสิต</b>อัปโหลด paper · สรุป · สไลด์ ภายในกำหนด (ระบบแสดงสถานะ: ยังไม่ส่ง / ส่งไม่ครบ / ครบ)</li>
+  <li><b>อาจารย์ที่ปรึกษา</b>ประเมินนิสิตในกลุ่มของตัวเอง</li>
+  <li>ระบบ<b>รวมคะแนน</b>จากหลายแหล่ง (กรรมการ + ที่ปรึกษา + พิธีกร) ตามเปอร์เซ็นต์ในเกณฑ์ → ได้เกรด</li>
+  <li><b>นิสิต</b>เห็นคะแนนและเกรดของตัวเองเท่านั้น</li>
+</ol>
+
+<h3>หน้าที่ย่อยที่เหลือของ SAM</h3>
+<div class="tw"><table>
+<tr><th>ส่วน</th><th>ใช้ทำอะไร</th></tr>
+<tr><td>รายงานเข้า-ออกห้อง (attend)</td><td>รายงานรายวัน/รายคน กราฟสรุป แก้สถานะ ตั้งเวลาตัดสาย ส่งออก Excel — <i>โมดูลนี้ยกมาจากระบบโรงเรียน</i></td></tr>
+<tr><td>ค้นหาและดูหัวข้อ (preview)</td><td>ค้นหา/ดาวน์โหลดบทความและสไลด์ มีหน้าสาธารณะโดยไม่ต้องล็อกอิน และรายชื่อนิสิตที่ยังไม่ส่ง</td></tr>
+<tr><td>แอปมือถือ (Android REST)</td><td>ล็อกอิน ค้นหา ดูตารางสัมมนา สถานะนิสิต รายชื่อตามกลุ่ม</td></tr>
+<tr><td>สถานะและขั้นตอน (flow / status)</td><td>เก็บว่านิสิตแต่ละคนอยู่ขั้นไหน (ตาราง <code>sms_flow</code>, <code>sms_status</code>)</td></tr>
+</table></div>
+
+<h2 id="ams">6. AMS — ระบบสร้างและเก็บแบบประเมิน</h2>
+<p><b>ปัญหาที่แก้:</b> ภาควิชามีแบบประเมินหลายชนิด (รายวิชา อาจารย์ แหล่งฝึก การสัมมนา) AMS เป็น<b>เครื่องมือสร้างแบบประเมินได้เอง</b> กำหนดว่าใครต้องตอบเมื่อไหร่ แล้วสรุปรายงานให้</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  A["1 ข้อมูลพื้นฐาน<br/>ชนิดแบบประเมิน · เกณฑ์ rubric · ข้อความมาตรฐาน"] --> B
+  B["2 สร้างแบบประเมิน<br/>ตั้งชื่อ แบ่งส่วน ใส่น้ำหนัก"] --> C
+  C["3 ใส่คำถาม<br/>ปลายเปิด / ปลายปิด<br/>เลือกตอบ · ช่วงคะแนน · ติ๊กหลายข้อ"] --> D{"4 ยืนยันแบบประเมิน"}
+  D --> E["5 กำหนดรอบ<br/>วันเริ่ม-ปิด · ปี · ภาค"]
+  E --> F["6 มอบหมาย<br/>หลักสูตร · รายวิชา · อาจารย์<br/>แหล่งฝึก · ผู้ตอบ"]
+  F --> G["7 ผู้ตอบเห็นรายการที่ต้องทำ<br/>ทำแบบประเมิน กดส่ง"]
+  G --> H["8 รายงานสรุป<br/>ค่าเฉลี่ย · SD · % ระดับดี<br/>รายวิชา/อาจารย์/ปี · คนที่ยังไม่ประเมิน"]
+</pre></div>
+<h3>แบ่งเป็น 2 สาย</h3>
+<div class="grid">
+  <div class="card"><b>สาย EDU</b><p class="muted">อิงหลักสูตร: ประเมินรายวิชา อาจารย์ผู้สอน การฝึกงาน นักศึกษาเป็นผู้ตอบ</p></div>
+  <div class="card"><b>สาย GEN / HR</b><p class="muted">แบบประเมินทั่วไป: กำหนดกลุ่มผู้ประเมินเอง รวมบุคคลภายนอก มีรายงานเฉพาะ (PIEIS, ประเมินบุคคล)</p></div>
+</div>
+<div class="note"><b>บทบาทพิเศษในวิชาสัมมนา:</b> แบบประเมิน 3 ชุดถูกเขียนรหัสไว้ในโค้ดโดยตรง — <b>125</b> ประเมินผู้นำเสนอ · <b>126</b> ประเมินโดยอาจารย์ที่ปรึกษา · <b>127</b> ประเมินพิธีกร แล้วนำคะแนนไปรวมกับ SAM</div>
+
+<h2 id="oppms">7. OPPMS — บันทึกกระบวนการพัฒนาซอฟต์แวร์ (PSP)</h2>
+<p><b>ปัญหาที่แก้:</b> วิชาเขียนโปรแกรมสอนให้นิสิต<b>วัดและปรับปรุงการทำงานของตัวเอง</b> ตามแนวทาง PSP OPPMS เก็บเวลา ข้อผิดพลาด และขนาดโค้ด แล้วคำนวณตัวชี้วัดให้</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  T["อาจารย์สร้างการบ้าน"] --> A
+  A["นิสิตสร้างโปรเจกต์<br/>เลือกภาษา ประเภท"] --> B["สร้างโปรแกรม<br/>เลือกชนิด PSP + phase"]
+  B --> C["ประมาณการ (PROBE)<br/>ขนาดโค้ด ชิ้นส่วนที่ต้องเขียน/ใช้ซ้ำ"]
+  C --> D["วางแผน<br/>กำหนดการรายสัปดาห์ งานย่อย"]
+  D --> E{"ลงมือทำทีละ phase"}
+  E --> F["จับเวลา<br/>เริ่ม/หยุด + บันทึกสิ่งที่ขัดจังหวะ"]
+  E --> G["บันทึกข้อผิดพลาด (defect)<br/>เกิดตอนไหน แก้ตอนไหน ประเภทอะไร<br/>จับเวลาแก้"]
+  F --> E
+  G --> E
+  E --> H["ส่งไฟล์โค้ด<br/>ระบบนับบรรทัด เทียบกับเวอร์ชันก่อน"]
+  H --> I["สรุปผล + กราฟ<br/>เวลาต่อ phase · yield · LOC/ชม."]
+  I --> J["อาจารย์ดูงานของนิสิตแต่ละคน"]
+</pre></div>
+<p><b>ตัวชี้วัดที่ได้:</b> เวลาที่ใช้แต่ละ phase · จำนวน defect ที่ใส่/แก้ · อัตราส่วนเวลาตรวจต่อเวลาแก้ (Appraisal-to-Failure Ratio) · ความเร็วเขียนโค้ด (LOC ต่อชั่วโมง) · แผนเทียบจริง (Earned Value) และส่งออก PDF/Excel ได้</p>
+<p><b>ผู้ดูแลตั้งค่า:</b> ภาษา · ประเภท defect · phase · ชนิด PSP · template · ขนาดชิ้นส่วน</p>
+
+<h2 id="links">8. ระบบเชื่อมกันยังไง</h2>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  UMS[("UMS<br/>umuser")]
+  SAM[("SAM<br/>sms_person")]
+  AMS[("AMS")]
+  OPP[("OPPMS")]
+  UMS -- "UsID → ps_person_id<br/>UsPsCode → ps_code<br/>(ตัวตนนิสิต)" --> SAM
+  UMS -- "ล็อกอินและสิทธิ์" --> AMS
+  UMS -- "ล็อกอินและสิทธิ์" --> OPP
+  SAM -- "ข้อมูลนิสิต/กลุ่ม<br/>ส่งไปให้ AMS" --> AMS
+  AMS -- "คะแนน 125/126/127<br/>กลับมารวมเกรด" --> SAM
+</pre></div>
+<ul>
+<li><b>ตัวตนผู้ใช้อยู่ที่ UMS ที่เดียว:</b> SAM ไม่เก็บรหัสผ่าน แต่เก็บ <code>UsID</code> และรหัสนิสิตอ้างกลับไปที่ UMS</li>
+<li><b>SAM ↔ AMS ผูกกันแน่นที่สุด:</b> AMS ดึงข้อมูลนิสิต/กลุ่มจาก SAM ไปแสดงในแบบประเมิน แล้วคะแนนกลับมารวมเกรดใน SAM</li>
+<li><b>OPPMS แยกตัวที่สุด:</b> มีฐานข้อมูลของตัวเอง ใช้ UMS แค่ล็อกอินและสิทธิ์</li>
+<li>การเชื่อมเป็นการ <b>อ้างข้อมูลข้ามฐานข้อมูล</b> ผ่านโค้ด ไม่มี foreign key บังคับ จึงต้องระวังตอนลบหรือย้ายข้อมูล</li>
+</ul>
+
+<h2 id="shared">9. ส่วนกลางที่ใช้ร่วมกัน</h2>
+<div class="tw"><table>
+<tr><th>ส่วนประกอบ</th><th>ใช้ทำอะไร</th></tr>
+<tr><td>LDAP (<code>Service_ldap</code>)</td><td>ตรวจรหัสผ่านกับระบบบัญชีของมหาวิทยาลัยเมื่อรหัสในฐานข้อมูล UMS ไม่ผ่าน (เปิด/ปิดได้ใน config)</td></tr>
+<tr><td>PDF (<code>Pdf</code> + TCPDF)</td><td>สร้างรายงานเป็น PDF เช่น สรุปแผน PSP</td></tr>
+<tr><td>Excel (PHPExcel)</td><td>นำเข้านิสิต/ผู้ใช้จากไฟล์ · ส่งออกรายงาน</td></tr>
+<tr><td>DataTables / Highcharts / Dropzone</td><td>ตารางค้นหาได้ · กราฟ · อัปโหลดไฟล์ลากวาง</td></tr>
+<tr><td>อีเมล (SMTP)</td><td>ส่งรหัสผ่านใหม่ตอนลืมรหัส</td></tr>
+<tr><td>Template / layout</td><td>โครงหน้าเดียวกันทุกระบบ: ส่วนหัว เมนูข้าง แถบบน ส่วนท้าย (สืบทอดจาก <code>UMS_Controller</code>)</td></tr>
+<tr><td>Log และประวัติ</td><td>บันทึกการล็อกอิน การแก้ข้อมูล และการเข้ากลุ่ม</td></tr>
+</table></div>
+
+<h2 id="legacy">10. ของที่ดูเป็นซาก — ไม่ต้องตกใจเวลาเจอ</h2>
+<ul>
+<li><b>ไฟล์ทดลองและสำรอง:</b> โฟลเดอร์ <code>test</code>, <code>gobtest</code>, <code>tontest</code>, ไฟล์ <code>*.old</code>, <code>*_backup</code>, controller ชื่อบุคคล (เช่น <code>JOY</code>, <code>RMZ</code>) — เป็นของนิสิตรุ่นก่อนที่ใช้ลองงาน</li>
+<li><b>โมดูล attend มาจากระบบโรงเรียน:</b> ยังอ้างค่า config ของระบบ <code>seps</code>/<code>srp</code> และฐานข้อมูล <code>school_*</code> ซึ่งไม่ใช่ของโปรเจกต์นี้ และ comment ในฐานข้อมูลยังเขียนว่า "นักเรียน / รถโรงเรียน"</li>
+<li><b>ตารางซ้ำซ้อน:</b> ผู้แต่งวารสารมี 2 ตาราง (<code>sms_author</code> ที่โค้ดใช้ กับ <code>sms_journal_author</code>)</li>
+<li><b>ที่อยู่เซิร์ฟเวอร์เก่าฝังในโค้ด:</b> บางจุด redirect ไป IP/โฟลเดอร์เก่า ต้องแก้ตอนย้ายเครื่อง</li>
+</ul>
+<div class="note"><b>ขอบเขตหน้านี้:</b> สรุปจากซอร์สโค้ดและโครงสร้างฐานข้อมูล ยังไม่ได้ดูข้อมูลจริงในตาราง ชื่อสถานะและเมนูจริงจึงอาจต่างจากที่ถอดความ หัวข้อ AMS และ OPPMS สรุปภาพรวมระดับกระบวนการ ไม่ได้ลงทุกกฎเท่า SAM</div>
+
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+const dark = document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+mermaid.initialize({startOnLoad:true, theme: dark ? 'dark' : 'neutral', securityLevel:'strict', fontFamily:'IBM Plex Sans Thai, sans-serif', flowchart:{htmlLabels:true,curve:'basis'}});
+</script>
+</body>
+</html>
