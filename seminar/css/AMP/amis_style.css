@@ -1,0 +1,51 @@
+/*@font-face {
+ font-family: "THSarabunPSK";
+ src: url("../../font/MyFont_THSarabun.php");
+ font-size: 10pt;
+}
+table, thead, tbody, tr, th, td, td:div{
+ font-size: 11pt;
+ font-family: "THSarabunPSK";
+}*/
+a, a[class*=fancy], a[class*=da-tooltip]{
+	color : green;
+}
+.link:hover {
+	cursor : pointer;
+}
+.dont{
+	cursor : not-allowed;
+}
+th{
+	font-weight : bold;
+}
+
+@-webkit-keyframes rotate {
+  from {
+    -webkit-transform: scale(1,1);
+  }
+  to { 
+    -webkit-transform: scale(3,3);
+  }
+}
+.find, [show=show]{
+    -webkit-animation-name:             rotate; 
+    -webkit-animation-duration:         0.8s; 
+    -webkit-animation-iteration-count:  3;
+    -webkit-transition-timing-function: linear;
+}
+.paper{
+	-webkit-box-shadow:0px 0px 20px #00BFFF;
+	-moz-box-shadow: 0px 0px 20px #00BFFF;
+	box-shadow: 0px 0px 20px #00BFFF;
+}
+.choice:hover{
+	cursor: pointer;
+	/*border:1px; */
+	border-radius : 20px 20px 20px 20px;
+	padding : 0 0.5em 0 0.5em;
+	border-style: solid;
+	-webkit-box-shadow:0px 0px 20px #00BFFF;
+	-moz-box-shadow: 0px 0px 20px #00BFFF;
+	box-shadow: 0px 0px 20px #00BFFF;
+}
