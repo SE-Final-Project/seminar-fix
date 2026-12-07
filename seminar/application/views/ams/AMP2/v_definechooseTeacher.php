@@ -1,0 +1,96 @@
+﻿<script>
+	$(document).ready(function() {
+		$('#myform').submit(function (){
+			$("select[name=da-ex-datatable-numberpaging_length]").val(-1).change();
+			return true;
+		});
+	});
+	
+</script>
+
+
+<div id="da-content-wrap" class="clearfix">
+    <div id="da-content-area">
+        <div class="grid_4">
+			<div class="da-panel">
+			     <div class="da-panel-header">
+					<span class="da-panel-title">
+						<img src="<?php echo base_url()?>images/icons/black/16/list.png" alt=""> <b>กำหนดผู้ถูกประเมิน</b>
+					</span>
+				</div>
+			<?php echo form_open($this->config->item("amp_path")."c_define_SR/assignTeacherInsert", array("name" => "myform", "id" => "myform"));?>
+				<div class="da-form">
+					<div class="da-panel-content with-padding ">
+						<div class="da-panel-content" style="border:1px solid #CACACA">
+							<table id="da-ex-datatable-numberpaging" class="da-table" >
+								<thead>
+									<tr >
+										<th  style="text-align:center;"><b>เครื่องมือ</b></th>
+										<th  style="text-align:center;"><b>ลำดับ</b></th>
+										<th  style="text-align:center;"><b>ชื่ออาจารย์</b></th>
+									</tr>
+								</thead>
+								<tbody>
+										
+			<?php
+							$i = 1;
+							$num_rows = count($rs_ta);
+							if ($num_rows) {
+								foreach ($rs_ta as $key => $val) {
+									$row_ta = isset($rs_ta[$key]['qu_Sy']) ? $rs_ta[$key]['qu_Sy'] : NULL; 
+									//print_r($row_course);
+			?>
+									<tr >
+										<td align="center"><center><font size="2"><input type="hidden" id="prsId<?php echo $key;?>" name="prsId<?php echo $key;?>" value="<?php echo getval('prsId', $row_ta);?>" />
+										<input type='checkbox'<?php if(isset($rs_check)){foreach ($rs_check->result() as $row) {if($row->ag_prs_id  == getval('prsId', $row_ta)) echo "checked disabled"; }} ?> class="i-button" name='order<?php echo $key;?>' id='order<?php echo $key;?>' value="Y" <?php echo $rs_ta[$key]['chk'];?>>
+										<td align="center"><center><font size="2"><?php echo $i;?></font></td>
+										<td ><font size="2"><?php echo getval('prefixNameFull', $row_ta)." ".getval('fName', $row_ta)." ".getval('lName', $row_ta);?></font></td>
+										<input type="hidden" id="crsId<?php echo $key;?>" name="crsId<?php echo $key;?>" value="<?php echo getval('crsId', $row_ta);?>" />
+										<input type="hidden" name="CurId<?php echo $key;?>" value="<?php echo getval('coCurId', $row_ta);?>"></input>
+										<input type="hidden" name="coId" value="<?php echo getval('coId', $row_ta);?>"></input>
+										<input type="hidden" name="ttId" value="<?php echo getval('ttId', $row_ta);?>"></input>
+										<input type="hidden" name="coAcY" value="<?php echo getval('coAcY', $row_ta);?>"></input>
+										<input type="hidden" name="coTmId" value="<?php echo getval('coTmId', $row_ta);?>"></input>
+									</tr>
+			<?php
+									$i++;
+								}
+							} 
+			?>
+								   
+								</tbody>
+							</table>
+							<div class="da-form">
+								<div class="da-panel-content" >
+									<div class="da-button-row">
+									
+										<input type="hidden" id="dpfId" name="dpfId" value="<?php echo $lastId;?>" />
+										<input type="hidden" id="cnt" name="cnt" value="<?php echo $num_rows;?>" />
+										<input type='submit' id="btnSubmit" class="da-button green" name="btnSubmit" value="บันทึก">
+									</div>
+								</div>
+							</div>		
+						</div>
+						<br>
+					</div>
+				</div>
+				<?php echo form_close();?>
+    </div>
+</div>
+</div>
+</div>
+
+
+
+<script type="text/javascript">
+        (function($) {
+                $(document).ready(function() {
+                        $('#da-ex-datatable-numberpaging').dataTable( {
+                            "bDestroy": true,
+                            sPaginationType: "full_numbers",
+                            "bSortable": false,
+                            "aaSorting": []
+                        });
+                    });
+        }) (jQuery);
+</script>

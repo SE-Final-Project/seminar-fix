@@ -1,0 +1,31 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+	$config['ams_bt_add_plus']= "fa-plus";//เพิ่ม
+	$config['ams_bt_remove']= "fa-trash-o";//ถังขยะ
+	$config['ams_bt_plus']= "fa-plus-square"; //บวกดำ
+	$config['ams_bt_plus-o']= "fa-plus-square-o"; //บวกขาว
+	$config['ams_bt_edit']= "fa-edit"; //แก้ไข
+	$config['ams_bt_copy']= "fa-copy"; //บคัดลอก
+	$config['ams_bt_reoder']= "fa-reorder"; //จัดลำดับ
+	$config['ams_bt_check']= "fa-check"; //ปุ่มเช็ค
+	$config['ams_bt_ch']= "fa-check-square"; //ปุ่มเช็ค
+	$config['ams_bt_chsq']= "fa-check-square-o"; //ปุ่มเช็ค
+	$config['ams_bt_puzz']= "fa-puzzle-piece"; //ปุ่มเช็ค
+	/*$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= ""; 
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= "";
+	$config['']= ""; 
+	$config['']= "";*/
+?>

@@ -1,0 +1,89 @@
+
+<script type="text/javascript" src="<?php echo base_url(); ?>js/amp/jquery.freezeheader.js"></script>
+<link rel="stylesheet" href="<?php echo base_url(); ?>js/amp/style.css" />
+
+<script>
+	function tranDate($dateS, $dateE, $index){
+		//alert($dateS+" "+$dateE+" "+$index);
+		var month = ["", "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+		
+		var startD = $dateS.split("/");
+		var endD = $dateE.split("/");
+
+		var mS = month[parseInt(startD[1])];
+		var mE = month[parseInt(endD[1])];
+
+		startD[2] = parseInt(startD[2]) + 543;
+		endD[2] = parseInt(endD[2]) + 543;
+
+		var showS = startD[0] + " " + mS + " " + startD[2];
+		var showE = endD[0] + " " + mE + " " + endD[2];
+
+		var finish = showS + " - " + showE;
+		
+		document.getElementById("times"+$index).innerHTML = finish;
+	}
+</script>
+<div class="grid_4_center">
+	<div class="da-panel-widget" style="border-top-right-radius:40px;">
+		<?php if($list4->num_rows() <= 0){ ?>
+			<h1 style="margin-bottom: 0px; "> <img src="<?php echo base_url(); ?>images/icons/black/32/single_powerpoint_document.png" alt="" /><b style="font-size: 120%;">ไม่พบแบบประเมินที่ต้องทำ</b></h1>
+	        <div style="text-align:left;border-bottom:#0A633D solid 4px;"></div>
+			<div class="da-panel">
+	            <div class="da-panel-content" style="border-top:1px solid #cacaca;">
+	            </div>
+	       	</div>
+		<?php }else{ ?>
+			<h1 style="margin-bottom: 0px; "> <img src="<?php echo base_url(); ?>images/icons/black/32/single_powerpoint_document.png" alt="" /><b style="font-size: 120%;">เข้าประเมินผล</b></h1>
+	        <div style="text-align:left;border-bottom:#0A633D solid 4px;"></div>
+			<div class="da-panel">
+				<?php $i=0; ?>
+	            <div class="da-panel-content" style="border-top:1px solid #cacaca;">
+	                
+	                <?php if($list4->num_rows() > 0){  ?>
+	                <table class="da-table" style="border-top:1px solid #cacaca;">
+							<tr>
+								<th colspan="3" style="background-color:blue;text-align:center;  color:white">แบบประเมินบุคลากร</th>
+							</tr>
+							<tr>
+			               		<th style="width:5%;  text-align:center;">ลำดับ</th>
+			               		<th style="width:50%; text-align:center;">ชื่อแบบประเมิน</th>
+			               		<th style="width:35%; text-align:center;">ช่วงเวลา</th>
+			               	</tr>
+		                <?php $j=0; ?>
+	                	<?php foreach ($list4->result() as $row) { $i++;  ?>
+		                		<tr>
+	                    			<?php if(is_null($row->asr_id)){ $j++; ?>
+	                    			<td style="text-align:center"><?php echo $j; ?></td>
+	                    				<td>
+	                    					<a  href="<?php echo site_url().$this->config->item('amp_path');?>c_teach_list/assessForm_4/<?php echo $row->dfp_id; ?>/<?php echo $row->af_id; ?>">
+												<?php echo $row->af_topic; ?>
+											</a>
+	                    				</td>
+	                    				<td style="text-align:center" id="times<?php echo $i; ?>">
+	                    				<script>tranDate("<?php echo $row->START; ?>","<?php echo $row->END; ?>","<?php echo $i; ?>");</script>
+	                    			</td>
+	                    			<?php }else{ $j++; ?>	
+	                    			<td style="text-align:center"><?php echo $j; ?></td>
+	                    				<td>
+	                    					<?php echo $row->af_topic; ?>
+	                    				</td>
+	                    				<td style="text-align:center" id="times<?php echo $i; ?>">
+	                    				<script>tranDate("<?php echo $row->START; ?>","<?php echo $row->END; ?>","<?php echo $i; ?>");</script>
+	                    			</td>	
+	                    			<?php } ?>
+	                    		</tr>
+	                    <?php } ?>	
+	                </table>
+	                <?php }?>
+	               
+
+				</div>
+			</div>
+		<?php }?>
+		<br/>
+	</div>
+	<br/>
+	<br/>
+		
+</div>
