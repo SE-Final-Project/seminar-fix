@@ -110,10 +110,24 @@ class Base_professor extends Sms_controller
 		$this->output($this->config->item("sms_folder")."info_base/v_approve_base_professor",$data);
 	}
 
+	// security fix F2: these two actions wrote to sms_journal/sms_proceeding with no
+	// login check at all, and no check that the logged-in advisor actually owns
+	// $id_person's group - anyone could approve/reject any student's topic.
+	private function isAdvisorOfPerson($id_person){
+		$this->load->model("sam/M_sms_group","group");
+		$session_usId = $this->session->userdata("UsID");
+		$qu_master = $this->group->search_master($session_usId)->row_array();
+		if (empty($qu_master['gp_id'])) return false;
+		$ps = $this->pf->get_ps($id_person)->row_array();
+		return !empty($ps['gp_id']) && $ps['gp_id'] == $qu_master['gp_id'];
+	}
+
 	// get approve topic
 	public function approvetopic_show($id_person,$id_topic,$type_topic,$gp_master_id){
-		// $session_usId = $this->session->userdata("UsID");
-		
+		if (!$this->checkUser() || !$this->isAdvisorOfPerson($id_person)) {
+			show_error('ไม่มีสิทธิ์อนุมัติหัวข้อของนิสิตคนนี้', 403);
+		}
+
 		if($type_topic == 'J'){
 			$this->prep->approve_jou($id_person,$id_topic);
 			// echo "J";
@@ -123,14 +137,16 @@ class Base_professor extends Sms_controller
 			// echo "P";
 		}
 		$data_array = array('gp_master' => $gp_master_id,'gp_id' =>10006);
-		$this->redirectPost('base_professor',$data_array); 
+		$this->redirectPost('base_professor',$data_array);
 		// redirect($this->config->item("sms_folder").'/base_professor');
 	}
 
 	// ยกเลิกการเรียกบทความขึ้นมาแสดง
 	public function deactive_show($id_person,$id_topic,$type_topic,$gp_master_id){
-		// $session_usId = $this->session->userdata("UsID");
-		
+		if (!$this->checkUser() || !$this->isAdvisorOfPerson($id_person)) {
+			show_error('ไม่มีสิทธิ์ยกเลิกหัวข้อของนิสิตคนนี้', 403);
+		}
+
 		if($type_topic == 'J'){
 			$this->prep->not_approve_jou($id_person,$id_topic);
 			// echo "J";
