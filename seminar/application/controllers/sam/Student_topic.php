@@ -40,7 +40,7 @@ class Student_topic extends Sms_controller
 		$data["rs_thm"] = $this->mst->get_all();
 		$data["rs_doc"] = $this->mspd->get_all();
 		$data["rs_country"] = $this->msc->get_country();
-		$ps_person_id = ($this->input->post('student_id')) ? $this->input->post('student_id') : $this->session->userdata("UsID");
+		$ps_person_id = $this->resolveStudentId($this->input->post('student_id'));
 		$qu_person = $this->msps->get_student_by_id($ps_person_id)->row_array();
 		
 		$data['user_cur'] = $qu_person["ps_id"];
@@ -69,7 +69,7 @@ class Student_topic extends Sms_controller
 				}
 			}
 		}
-		$session_usId = ($this->input->post('student_id')) ? $this->input->post('student_id') : $this->session->userdata("UsID");
+		$session_usId = $this->resolveStudentId($this->input->post('student_id'));
 		$qu_ps_detail = $this->mss->get_person_details($session_usId);
 		$qu_ps_detail = $qu_ps_detail->result();
 		$qu_ps_detail = $qu_ps_detail[0];

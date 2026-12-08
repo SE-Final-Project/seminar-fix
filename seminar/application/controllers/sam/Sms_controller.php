@@ -25,6 +25,22 @@ class Sms_controller extends UMS_Controller
 		$this->config->set_item("evaluate_mc_fm_id", 5);
     }
 
+	// security fix F4: several controllers let a client override whose record to
+	// view by posting student_id (meant for staff looking up a student), but never
+	// checked that the caller actually had a staff role - any logged-in student
+	// could view any other student's topic/status by passing student_id=<anyone>.
+	protected function resolveStudentId($posted_student_id){
+		$own_id = $this->session->userdata('UsID');
+		if (empty($posted_student_id) || $posted_student_id == $own_id) {
+			return $own_id;
+		}
+		$allowed_roles = array($this->config->item('act_course'), $this->config->item('act_advisor'));
+		if (!in_array($this->session->userdata('GpID'), $allowed_roles) && !$this->session->userdata('UsAdmin')) {
+			show_error('ไม่มีสิทธิ์ดูข้อมูลของนิสิตคนอื่น', 403);
+		}
+		return $posted_student_id;
+	}
+
 	public function index(){
 		//echo "Welcom SE-Seminar system";
 		$this->load->model('sms/m_person_set');
