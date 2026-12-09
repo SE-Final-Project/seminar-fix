@@ -12,6 +12,8 @@ class Seminar_session extends Sms_controller
 	public function __construct()
 	{
 		parent::__construct();
+		// security fix C3: every action here (insert/update/delete of seminar days) ran without any session or role check
+		$this->requireRole(array($this->config->item('act_course'), $this->config->item('act_advisor')));
 		$this->load->model($this->config->item("sms_folder") . "m_sms_session", "ss");
 		$this->load->model($this->config->item("sms_folder") . "da_sms_session", "da_ss");
 	}
@@ -60,10 +62,15 @@ class Seminar_session extends Sms_controller
 
 		$ss_date = $this->input->post('date');
 		$ss_year = $this->input->post('ss_year');
-		$parts = explode('/', $ss_date);
+		$parts = explode('/', (string)$ss_date);
+		if (count($parts) != 3 || !checkdate((int)$parts[0], (int)$parts[1], (int)$parts[2])) {
+			show_error('รูปแบบวันที่ไม่ถูกต้อง', 400);
+		}
 		$ss_date = "$parts[2]-$parts[0]-$parts[1]";
 		// $ss_gp_id = $this->input->post('group'); //อันเก่า
-		$ss_gp_id = 142; // id group อ.ยอด
+		// C1: the group picker was dropped from the form (see the commented-out line above), so every seminar day is
+		// attached to one placeholder group. Was a bare 142 literal; now a config item so it is visible and changeable.
+		$ss_gp_id = (int)$this->config->item('session_default_gp_id');
 		$ss_id = $this->input->post('ss_id');
 		$sg_id = $this->input->post('session_group');
 		$ss_pre_num = $this->input->post('ss_pre_num'); // จำนวนผู้สัมมนา
@@ -113,6 +120,7 @@ class Seminar_session extends Sms_controller
 		} else {
 
 			$ch_date_id = NULL;
+			$ch_group_id = NULL;
 			$data["ch_date"] = $this->ss->get_session($ss_date);
 			foreach ($data["ch_date"]->result() as $key => $chdate) {
 				if ($chdate->ss_date == $ss_date) {
@@ -206,13 +214,20 @@ class Seminar_session extends Sms_controller
 	*/
 	public function delete($sg_id, $ss_id)
 	{
+		// C3: the (sg_id, ss_id) pair must be a real booking, otherwise the cascade below would release/delete the wrong rows
+		$sg = $this->ss->get_session_group_by_id($sg_id)->row();
+		if (!$sg || (string)$sg->sg_ss_id !== (string)$ss_id) {
+			show_error('ไม่พบรายการที่ต้องการลบ', 404);
+		}
 		$this->ss->ss_id = $ss_id;
 		$this->ss->sg_id = $sg_id;
 		$this->ss->ps_ss_id = $ss_id;
+		$this->ss->ps_gp_id = $sg->sg_gp_id;
 		$this->ss->delete_session();
-		$this->ss->delete_person();
 		$data['ss_delete'] = $this->ss->get_check_delgroup($ss_id);
-		if ($data['ss_delete']->result() == NULL) {
+		$day_is_empty = $data['ss_delete']->num_rows() == 0;
+		$this->ss->delete_person($day_is_empty);
+		if ($day_is_empty) {
 			$this->ss->delete_mc($ss_id);
 			$this->ss->delete_postpone($ss_id);
 			$this->da_ss->delete();

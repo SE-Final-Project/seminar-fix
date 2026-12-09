@@ -769,12 +769,28 @@ class M_sms_session extends Da_sms_session
 	* @Create Date 	2560-09-17
 	* @Update 	2562-01-18
 	*/
-	function delete_person()
+	// C3 fix: release the students of the group being removed (was: every student of the session, even groups
+	// still booked on that day). $all = true when no group is left on the day: then release everyone on it, because
+	// seminar days are booked with one placeholder group, not with the students' own groups.
+	// ps_seq is reset together with ps_ss_id like Seminar_ranking does.
+	function delete_person($all = false)
 	{
 		$sql = "UPDATE " . $this->db_sms . "." . $this->config->item("prefix_db") . "person
-				SET	ps_ss_id = 0
-				WHERE ps_ss_id = ? ";
-		$this->db_SMS->query($sql, array($this->ps_ss_id));
+				SET	ps_ss_id = 0, ps_seq = 0
+				WHERE ps_ss_id = ?";
+		$bind = array($this->ps_ss_id);
+		if (!$all) {
+			$sql .= " AND ps_gp_id = ?";
+			$bind[] = $this->ps_gp_id;
+		}
+		$this->db_SMS->query($sql, $bind);
+	}
+
+	function get_session_group_by_id($sg_id)
+	{
+		$sql = "SELECT sg_id, sg_ss_id, sg_gp_id FROM " . $this->db_sms . "." . $this->config->item("prefix_db") . "session_group
+				WHERE sg_id = ?";
+		return $this->db_SMS->query($sql, array($sg_id));
 	}
 
 	/*

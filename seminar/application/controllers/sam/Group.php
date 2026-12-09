@@ -11,6 +11,8 @@ require_once('Sms_controller.php');
 class Group extends Sms_controller{
 	public function __construct(){
     	parent::__construct();
+		// menu "กลุ่ม" is given to course manager/admin only
+		$this->requireRole(array($this->config->item('act_course')));
 		$this->load->model($this->config->item("sms_folder")."Da_sms_group","im_person");
 		$this->load->model($this->config->item("sms_folder")."M_sms_group","gp");
 	}//End __construct
@@ -83,7 +85,7 @@ class Group extends Sms_controller{
 		$arr_person = $this->input->post("arr_person");
 
 		if(!empty($arr_person)){ //start if : if value not empty in arr_person
-	      	$person = explode(",",$arr_person[0]);
+	      	$person = array_filter(explode(",",$arr_person[0]), 'ctype_digit');
 	      	foreach($person as $ps){ //start foreach : Set person is ps
 	        	$this->gp->ps_gp_id = $groupId;
 	        	$this->gp->insert_person($groupId,$ps);
@@ -135,7 +137,7 @@ class Group extends Sms_controller{
 			if($check_master){ //start if1 : If masterid=master, just show info master
 				$arr_person = $this->input->post("arr_person");
 				if(!empty($arr_person)){ //start if2 : If value not empty in arr_person
-			  	$person = explode(",",$arr_person[0]);
+			  	$person = array_filter(explode(",",$arr_person[0]), 'ctype_digit');
 			  	foreach($person as $ps){ //start foreach : person is ps
 			  	$this->gp->ps_gp_id = $gp_id;
 			  	$this->gp->insert_person($gp_id,$ps);
@@ -147,7 +149,7 @@ class Group extends Sms_controller{
 			$ps_gp = $this->gp->last_insert_id;
 		    $arr_person = $this->input->post("arr_person");
 		    if(!empty($arr_person)){ //start if
-		    	$person = explode(",",$arr_person[0]);
+		    	$person = array_filter(explode(",",$arr_person[0]), 'ctype_digit');
 	      		foreach($person as $ps){ //start foreach
 	        		$this->gp->ps_id = $ps;
 	        		$this->gp->ps_gp_id = $ps_gp;

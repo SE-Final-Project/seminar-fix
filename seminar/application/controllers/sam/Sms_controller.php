@@ -29,6 +29,18 @@ class Sms_controller extends UMS_Controller
 	// view by posting student_id (meant for staff looking up a student), but never
 	// checked that the caller actually had a staff role - any logged-in student
 	// could view any other student's topic/status by passing student_id=<anyone>.
+	// security fix B1/C3: some controllers only checked login inside output() (when rendering a view), so
+	// action endpoints that just modify data and redirect ran for anyone, even without a session.
+	// Call from a constructor: not logged in -> back to login; wrong role -> 403. UsAdmin always passes.
+	protected function requireRole($roles){
+		if (!$this->checkUser()) {
+			redirect('gear');
+		}
+		if (!$this->session->userdata('UsAdmin') && !in_array($this->session->userdata('GpID'), $roles)) {
+			show_error('ไม่มีสิทธิ์ใช้งานส่วนนี้', 403);
+		}
+	}
+
 	protected function resolveStudentId($posted_student_id){
 		$own_id = $this->session->userdata('UsID');
 		if (empty($posted_student_id) || $posted_student_id == $own_id) {

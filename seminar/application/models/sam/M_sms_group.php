@@ -64,9 +64,9 @@ class M_sms_group extends Da_sms_group {
 	*/
 	function search_master($id){
 		$sql = "SELECT * FROM ".$this->db_sms.".".$this->config->item("prefix_db")."group
-				WHERE gp_master = '".$id."'
+				WHERE gp_master = ?
 				";
-		$query = $this->db_SMS->query($sql, array( $this->gp_master));
+		$query = $this->db_SMS->query($sql, array($id));
 		return $query;
 	}
 
@@ -103,9 +103,9 @@ class M_sms_group extends Da_sms_group {
 		$sql = "SELECT * FROM ".$this->db_sms.".".$this->config->item("prefix_db")."person
 				LEFT JOIN ".$this->db_sms.".".$this->config->item("prefix_db")."group
 				ON ".$this->db_sms.".".$this->config->item("prefix_db")."group.gp_id = ".$this->db_sms.".".$this->config->item("prefix_db")."person.ps_gp_id
-				WHERE ".$this->db_sms.".".$this->config->item("prefix_db")."group.gp_master = '".$value."' AND ".$this->db_sms.".".$this->config->item("prefix_db")."person.ps_year = '".$year."'
+				WHERE ".$this->db_sms.".".$this->config->item("prefix_db")."group.gp_master = ? AND ".$this->db_sms.".".$this->config->item("prefix_db")."person.ps_year = ?
 				";
-		$query = $this->db_SMS->query($sql);
+		$query = $this->db_SMS->query($sql, array($value, $year));
 		return $query;
 	}
 
@@ -170,7 +170,7 @@ class M_sms_group extends Da_sms_group {
 		HR_gendate_yeartype_date(date('Y-m-d'),3,$start_date,$end_date);
 		list($start_year, $start_month, $start_day) = explode("-", $start_date);
 		$sql = "SELECT * FROM ".$this->db_sms.".".$this->config->item("prefix_db")."person
-				WHERE ps_year = ".$start_year." AND ps_gp_id = 0
+				WHERE ps_year = ".(int)$start_year." AND ps_gp_id = 0
 				";
 				
 		$query = $this->db_SMS->query($sql);
@@ -187,9 +187,9 @@ class M_sms_group extends Da_sms_group {
 	*/
 	public function get_detail($gp_id){
 		$sql = "SELECT * FROM ".$this->db_sms.".".$this->config->item("prefix_db")."group
-				WHERE gp_id = '".$gp_id."'
+				WHERE gp_id = ?
 				";
-		$query = $this->db_SMS->query($sql);
+		$query = $this->db_SMS->query($sql, array($gp_id));
 		return $query;
 	}
 
@@ -218,9 +218,9 @@ class M_sms_group extends Da_sms_group {
 	*/
 	public function get_count_gp($id){
 		$sql = "SELECT COUNT(ps_gp_id) as cnt_gp FROM ".$this->db_sms.".".$this->config->item("prefix_db")."person
-				WHERE ps_gp_id = '".$id."'
+				WHERE ps_gp_id = ?
 				";
-		$query = $this->db_SMS->query($sql);
+		$query = $this->db_SMS->query($sql, array($id));
 		return $query;
 	}
 
@@ -236,8 +236,8 @@ class M_sms_group extends Da_sms_group {
 	{
 		$sql = "SELECT *
 			FROM ".$this->db_sms.".".$this->config->item("prefix_db")."group
-			WHERE gp_id = '".$group."' ";
-		$query = $this->db_SMS->query($sql);
+			WHERE gp_id = ? ";
+		$query = $this->db_SMS->query($sql, array($group));
 		return $query;
 	}
 
@@ -270,8 +270,8 @@ class M_sms_group extends Da_sms_group {
 	{
 		$sql = "SELECT gp_id
 			FROM ".$this->db_sms.".".$this->config->item("prefix_db")."group
-			WHERE gp_id = '".$group."' ";
-		$query = $this->db_SMS->query($sql);
+			WHERE gp_id = ? ";
+		$query = $this->db_SMS->query($sql, array($group));
 		return $query;
 	}
 
@@ -314,9 +314,9 @@ class M_sms_group extends Da_sms_group {
 	*/
 	function insert_person($val,$value) {
 		$sql = "UPDATE ".$this->db_sms.".".$this->config->item("prefix_db")."person
-				SET	ps_gp_id = '".$val."'
-				WHERE ps_id = '".$value."' ";
-		$this->db_SMS->query($sql, array($this->ps_gp_id));
+				SET	ps_gp_id = ?
+				WHERE ps_id = ? ";
+		$this->db_SMS->query($sql, array($val, $value));
 	}
 
 	/*
@@ -330,8 +330,8 @@ class M_sms_group extends Da_sms_group {
 	function delete_person($ps_gp) {
 		$sql = "UPDATE ".$this->db_sms.".".$this->config->item("prefix_db")."person
 				SET	ps_gp_id = 0
-				WHERE ps_id = '".$ps_gp."' ";
-		$this->db_SMS->query($sql, array($this->ps_gp_id));
+				WHERE ps_id = ? ";
+		$this->db_SMS->query($sql, array($ps_gp));
 	}
 
 	/*
