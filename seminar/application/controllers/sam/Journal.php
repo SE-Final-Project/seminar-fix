@@ -170,7 +170,7 @@ class Journal extends Sms_controller
 			$this->prep->jou_status = "W"; //สถานะอนุมัติ
 			$this->prep->jou_active_status = 'N';//สถานะถูกเลือกเพื่อพิจารณา //12/11/60
 			$this->prep->jou_fw_id = '1';
-			$this->prep->jou_datetime = date("Y-m-d H:m:s"); //  วันเวลา
+			$this->prep->jou_datetime = date("Y-m-d H:i:s"); //  วันเวลา
 			$this->prep->jou_ps_id = $qu_person["ps_id"]; // คน
 			$this->prep->jou_source = $jou_source; //  ทีมา
 

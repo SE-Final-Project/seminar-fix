@@ -34,9 +34,9 @@ class M_sms_journal extends Da_sms_journal {
 	*/
 	function has_recent_duplicate($ps_id, $title) {
 		$sql = "SELECT jou_id FROM ".$this->db_sms.".".$this->config->item("prefix_db")."journal
-				WHERE jou_ps_id = ? AND jou_title = ? AND jou_datetime >= DATE_SUB(NOW(), INTERVAL 10 SECOND)
+				WHERE jou_ps_id = ? AND jou_title = ? AND jou_datetime >= ?
 				LIMIT 1";
-		return $this->db_SMS->query($sql, array($ps_id, $title))->num_rows() > 0;
+		return $this->db_SMS->query($sql, array($ps_id, $title, date('Y-m-d H:i:s', time() - 10)))->num_rows() > 0;
 	}
 	/*
 	* get_source

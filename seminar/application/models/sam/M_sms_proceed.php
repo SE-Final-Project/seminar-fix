@@ -21,9 +21,9 @@ class M_sms_proceed extends Da_sms_proceed {
 	*/
 	function get_recent_duplicate_id($ps_id, $title) {
 		$sql = "SELECT pro_id FROM ".$this->db_sms.".".$this->config->item("prefix_db")."proceeding
-				WHERE pro_ps_id = ? AND pro_title = ? AND pro_datetime >= DATE_SUB(NOW(), INTERVAL 10 SECOND)
+				WHERE pro_ps_id = ? AND pro_title = ? AND pro_datetime >= ?
 				ORDER BY pro_id DESC LIMIT 1";
-		$row = $this->db_SMS->query($sql, array($ps_id, $title))->row();
+		$row = $this->db_SMS->query($sql, array($ps_id, $title, date('Y-m-d H:i:s', time() - 10)))->row();
 		return $row ? $row->pro_id : false;
 	}
 	/*
