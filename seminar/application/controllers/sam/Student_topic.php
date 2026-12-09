@@ -165,7 +165,7 @@ class Student_topic extends Sms_controller
 			$this->mspp->pre_comment = ""; //  คอมเม้น
 			$this->mspp->pre_seq = $seq; //  จำนวนครั้งส่ง
 			$this->mspp->pre_fw_id = '1';
-			$this->mspp->pre_datetime = date("Y-m-d H:m:s"); //  วันเวลา
+			$this->mspp->pre_datetime = date("Y-m-d H:i:s"); //  วันเวลา
 			$this->mspp->pre_ps_id = $qu_person["ps_id"]; // คน
 			$this->mspp->pre_source = $pre_source; //  ทีมา
 			$this->mspp->pre_author = $pre_author; //ผู้แต่ง
@@ -197,6 +197,11 @@ class Student_topic extends Sms_controller
 					echo $message;
 					//redirect($this->config->item("sms_folder").'doc_post_document');
 				}
+				$paper_ext = $this->uploadExt($_FILES['pos_paper'], array('pdf', 'docx', 'doc'));
+				if ($valid_file && !$paper_ext) {
+					$valid_file = false;
+					echo 'ขออภัย! รองรับเฉพาะไฟล์ PDF, DOC หรือ DOCX ที่เป็นเอกสารจริงเท่านั้น';
+				}
 				// if the file has passed the test
 				if($valid_file)
 				{
@@ -210,8 +215,8 @@ class Student_topic extends Sms_controller
 					$cut_paper=explode(".",$_FILES['pos_paper']['name']); //เก็บใส่อาเรย์ [0][1]
 					$date=date("Y").date("m").date("d"); //สร้างวันที่เก็บไว้ใน $date 1
 					//ตัดนามสกุลไฟล์
-					$type_paper = explode(".",$_FILES['pos_paper']['type']);
-					$type2_paper = explode("/",$type_paper[0]);
+					// extension comes from the validated filename+magic bytes above, not the client Content-Type
+					$type2_paper = array(1 => $paper_ext);
 					$paper = $cut_paper[0]."-".$qu_person["ps_id"]."(".$numdc.")".".".$type2_paper[1];
 					$file_mspdload_paper = $this->config->item('mspdload_paper').$paper;
 					 copy($_FILES['pos_paper']['tmp_name'],$file_mspdload_paper);

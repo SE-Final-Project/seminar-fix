@@ -19,6 +19,7 @@ class M_sms_proceed extends Da_sms_proceed {
 	* (double-click or network retry) instead of inserting the same topic twice
 	* @author	security fix, double-post guard
 	*/
+	// best-effort double-click guard: SELECT-then-INSERT is not atomic, so two requests in the same instant can both pass. Use a unique key if this must be a hard guarantee.
 	function get_recent_duplicate_id($ps_id, $title) {
 		$sql = "SELECT pro_id FROM ".$this->db_sms.".".$this->config->item("prefix_db")."proceeding
 				WHERE pro_ps_id = ? AND pro_title = ? AND pro_datetime >= ?

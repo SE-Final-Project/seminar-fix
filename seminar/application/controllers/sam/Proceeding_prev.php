@@ -86,7 +86,7 @@ class Proceeding_prev extends Sms_controller
 		foreach ($data["rs_prep1"]->result() as $key => $value) { //find old index for check
 			if($pro_index == $value->pro_index)
 			{
-				echo "<script>swal({title: \"INDEX : ".$value->pro_index." ถูกใช้งานเเล้ว\"  ,
+				echo "<script>swal({title: ".json_encode("INDEX : ".$value->pro_index." ถูกใช้งานเเล้ว", JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE)."  ,
 														type : \"error\" ,
 														confirmButtonText: \"ย้อนกลับ\",
 														closeOnConfirm: false
@@ -111,7 +111,7 @@ class Proceeding_prev extends Sms_controller
 			$this->prep->pro_pag2 = $pro_pag2; //ฉบับที
 			$this->prep->pro_status = "Y"; //  สถานะ
 			$this->prep->pro_fw_id = '3';
-			$this->prep->pro_datetime = date("Y-m-d H:m:s"); //  วันเวลา
+			$this->prep->pro_datetime = date("Y-m-d H:i:s"); //  วันเวลา
 			$this->prep->pro_ps_id = $var_ps_id; // คน
 			$this->prep->pro_source = $pro_source; //  ทีมา
 			/* Start update flow and  status */
