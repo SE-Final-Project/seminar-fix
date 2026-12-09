@@ -25,6 +25,18 @@ class Sms_controller extends UMS_Controller
 		$this->config->set_item("evaluate_mc_fm_id", 5);
     }
 
+	// Allow-listed extension for an uploaded file: the filename extension AND the file's magic bytes must agree.
+	// Never derive the saved extension from the client-sent Content-Type (spoofable). Returns the extension or false.
+	protected function uploadExt($file, $allowed){
+		$ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+		$magic = array('pdf' => '%PDF', 'docx' => "PK\x03\x04", 'doc' => "\xD0\xCF\x11\xE0");
+		if (!in_array($ext, $allowed, true) || !isset($magic[$ext])) {
+			return false;
+		}
+		$sig = (string)@file_get_contents($file['tmp_name'], false, null, 0, 4);
+		return strncmp($sig, $magic[$ext], strlen($magic[$ext])) === 0 ? $ext : false;
+	}
+
 	// security fix F4: several controllers let a client override whose record to
 	// view by posting student_id (meant for staff looking up a student), but never
 	// checked that the caller actually had a staff role - any logged-in student

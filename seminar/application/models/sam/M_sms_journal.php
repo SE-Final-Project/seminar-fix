@@ -32,6 +32,7 @@ class M_sms_journal extends Da_sms_journal {
 	* network retry) instead of inserting the same topic twice
 	* @author	security fix, double-post guard
 	*/
+	// best-effort double-click guard: SELECT-then-INSERT is not atomic, so two requests in the same instant can both pass. Use a unique key if this must be a hard guarantee.
 	function has_recent_duplicate($ps_id, $title) {
 		$sql = "SELECT jou_id FROM ".$this->db_sms.".".$this->config->item("prefix_db")."journal
 				WHERE jou_ps_id = ? AND jou_title = ? AND jou_datetime >= ?

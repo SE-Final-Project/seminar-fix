@@ -869,7 +869,7 @@ function active_butt(){
 		}#end foreach
 
 		if($check_yj == 1 || $check_yp == 1){
-			echo "ชื่อบทความที่ถูกเลือก<br><h2>".$name_actived."</h2><br>";
+			echo "ชื่อบทความที่ถูกเลือก<br><h2>".htmlspecialchars($name_actived)."</h2><br>";
 		}else if ($check_n == 2) {
 			echo "ยังไม่มีบทความที่ถูกเลือก";
 		}else if (empty($check_n)) {
@@ -889,17 +889,17 @@ function active_butt(){
 				echo "<option disabled>---Jounal---</option>";
 				foreach ($rs_prep1->result() as $key => $value) {
 					if($user == $value->jou_ps_id){
-						echo htmlspecialchars($value->jou_title)."<option value=".htmlspecialchars($value->jou_index).">".htmlspecialchars($value->jou_title)."</option>";
+						echo htmlspecialchars($value->jou_title)."<option value=\"".htmlspecialchars($value->jou_index)."\">".htmlspecialchars($value->jou_title)."</option>";
 					}
 				}
 				echo "<option disabled>---Proceedings---</option>";
 				foreach ($rs_prep2->result() as $key => $value) {
 					if($user == $value->pro_ps_id){
-						echo htmlspecialchars($value->pro_title)."<option value=".htmlspecialchars($value->pro_index).">".htmlspecialchars($value->pro_title)."</option>";
+						echo htmlspecialchars($value->pro_title)."<option value=\"".htmlspecialchars($value->pro_index)."\">".htmlspecialchars($value->pro_title)."</option>";
 					}
 				}
 				echo "</select>";
-				echo "<input  id=\"old_active\" type=\"hidden\" value=\"".$old_index."\" name=\"V_old_active\">";
+				echo "<input  id=\"old_active\" type=\"hidden\" value=\"".htmlspecialchars($old_index)."\" name=\"V_old_active\">";
 				echo "<button id=\"butt_active\" class=\"btn btn-success btn_iserl tooltips pull-right\" disabled title=\"คลิกปุ่มเพื่อบันทึกข้อมูล\">บันทึก</button>";
 			} ?>
 			</form>

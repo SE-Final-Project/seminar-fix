@@ -76,7 +76,7 @@ class Journal_prev extends Sms_controller
 		$this->prep->jou_source = $this->input->post('jou_source'); // ทีมา
 		$this->prep->jou_theme = $this->input->post('jou_theme'); // ธีม
 		$this->prep->jou_key = $this->input->post('jou_key'); // ธีม
-		$this->prep->jou_datetime = date("Y-m-d H:m:s"); //  วันเวลา
+		$this->prep->jou_datetime = date("Y-m-d H:i:s"); //  วันเวลา
 		$this->prep->jou_ps_id = $var_ps_is; //
 		$this->prep->jou_status = "P"; //  สถานะ
 		$this->prep->jou_fw_id = '3';
@@ -91,7 +91,7 @@ class Journal_prev extends Sms_controller
 		foreach ($data["rs_prep1"]->result() as $key => $value) {
 			if($jou_index == $value->jou_index)
 			{
-				echo "<script>swal({title: \"INDEX : ".$value->jou_index." ถูกใช้งานเเล้ว\"  ,
+				echo "<script>swal({title: ".json_encode("INDEX : ".$value->jou_index." ถูกใช้งานเเล้ว", JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE)."  ,
 														type : \"error\" ,
 														confirmButtonText: \"ย้อนกลับ\",
 														closeOnConfirm: false
@@ -119,7 +119,7 @@ class Journal_prev extends Sms_controller
 			// $this->prep->jou_vol = $jou_vol; //ฉบับที
 			// $this->prep->jou_status = "W"; //  สถานะ
 			// $this->prep->jou_fw_id = '1';
-			// $this->prep->jou_datetime = date("Y-m-d H:m:s"); //  วันเวลา
+			// $this->prep->jou_datetime = date("Y-m-d H:i:s"); //  วันเวลา
 			// $this->prep->jou_ps_id = '418'; // คน
 			// $this->prep->jou_source = $jou_source; //  ทีมา
 

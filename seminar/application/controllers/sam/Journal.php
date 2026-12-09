@@ -129,7 +129,7 @@ class Journal extends Sms_controller
 		{
 			$site = $this->config->item("sms_folder").'student_topic';
 			$site = base_url()."index.php/".$this->config->item('sms_folder')."student_topic";
-			echo "<script>swal({title: \"INDEX : ".$jou_index." ถูกใช้งานเเล้วใน ".$location."\" ,
+			echo "<script>swal({title: ".json_encode("INDEX : ".$jou_index." ถูกใช้งานเเล้วใน ".$location, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE)." ,
 													type : \"error\" ,
 													confirmButtonText: \"ย้อนกลับ\",
 													closeOnConfirm: false
@@ -248,6 +248,11 @@ class Journal extends Sms_controller
 					echo $message;
 					//redirect($this->config->item("sms_folder").'doc_post_document');
 				}
+				$paper_ext = $this->uploadExt($_FILES['pos_paper'], array('pdf', 'docx', 'doc'));
+				if ($valid_file && !$paper_ext) {
+					$valid_file = false;
+					echo 'ขออภัย! รองรับเฉพาะไฟล์ PDF, DOC หรือ DOCX ที่เป็นเอกสารจริงเท่านั้น';
+				}
 				//if the file has passed the test
 				if($valid_file)
 				{
@@ -270,9 +275,9 @@ class Journal extends Sms_controller
 
 					//ตัดนามสกุลไฟล์
 
-					$type_paper = explode(".",$_FILES['pos_paper']['type']);
+					// extension comes from the validated filename+magic bytes above, not the client Content-Type
 
-					$type2_paper = explode("/",$type_paper[0]);
+					$type2_paper = array(1 => $paper_ext);
 
 					$paper = $cut_paper[0]."-".$qu_person["ps_id"]."(".$numdc.")".".".$type2_paper[1];
 

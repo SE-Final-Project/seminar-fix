@@ -104,21 +104,23 @@ class Evaluation extends Sms_controller {
 		echo json_encode($rs_mc->result());
 	}
 
+	// true only when $ps_id is a student in advisor group $gp_id
+	private function isStudentInGroup($ps_id, $gp_id){
+		$ps = $this->mms->get_current_ps_details($ps_id)->row_array();
+		return !empty($ps) && !empty($gp_id) && $ps['gp_id'] == $gp_id;
+	}
+
+	// Both save and edit must be advisor-only and only touch students of the caller's own group (F3).
 	public function save_ans_ajax(){
 		$this->load->model("sam/M_sms_group","group");
 		$session_usId = $this->session->userdata("UsID");
 		$qu_master = $this->group->search_master($session_usId)->row_array();
-		// security fix F3: this had no login check, no check that the caller is an
-		// advisor at all, and no check that sfe_ps_id belongs to the advisor's own
-		// group - any logged-in user (even a student) could insert a score for any
-		// (even nonexistent) ps_id.
 		if (!$this->checkUser() || empty($qu_master['gp_id'])) {
 			show_error('ต้องเป็นอาจารย์ที่ปรึกษาเท่านั้นจึงประเมินได้', 403);
 		}
 		$post_sfe_obj = $this->input->post('post_sfe_obj');
-		foreach ($post_sfe_obj as $key => $sfe) {
-			$ps = $this->mms->get_current_ps_details($sfe['sfe_ps_id'])->row_array();
-			if (empty($ps) || $ps['gp_id'] != $qu_master['gp_id']) {
+		foreach ((array)$post_sfe_obj as $key => $sfe) {
+			if (!$this->isStudentInGroup($sfe['sfe_ps_id'], $qu_master['gp_id'])) {
 				continue; // นิสิตคนนี้ไม่ได้อยู่ในกลุ่มของอาจารย์ที่ login อยู่
 			}
 			$sfe['sfe_gp_id'] = $qu_master['gp_id'];
@@ -131,12 +133,22 @@ class Evaluation extends Sms_controller {
 
 	public function edit_ans_ajax(){
 		$this->load->model("sam/M_sms_group","group");
-		$post_sfe_obj = $this->input->post('post_sfe_obj');
 		$session_usId = $this->session->userdata("UsID");
 		$qu_master = $this->group->search_master($session_usId)->row_array();
-		$post_sfe_obj[0]['sfe_gp_master'] = $qu_master['gp_id'];
-		$this->mms->delete_old_evaluate($post_sfe_obj[0]['sfe_fm_id'], $post_sfe_obj[0]['sfe_ps_id'], $post_sfe_obj[0]['sfe_gp_master']);
-		foreach ($post_sfe_obj as $key => $sfe) {
+		if (!$this->checkUser() || empty($qu_master['gp_id'])) {
+			show_error('ต้องเป็นอาจารย์ที่ปรึกษาเท่านั้นจึงประเมินได้', 403);
+		}
+		$own = array();
+		foreach ((array)$this->input->post('post_sfe_obj') as $sfe) {
+			if ($this->isStudentInGroup($sfe['sfe_ps_id'], $qu_master['gp_id'])) {
+				$own[] = $sfe;
+			}
+		}
+		if (empty($own)) {
+			return;
+		}
+		$this->mms->delete_old_evaluate($own[0]['sfe_fm_id'], $own[0]['sfe_ps_id'], $qu_master['gp_id']);
+		foreach ($own as $sfe) {
 			$sfe['sfe_gp_id'] = $qu_master['gp_id'];
 			$current_sfe_id = $this->mms->insert_form_evaluate($sfe['sfe_ps_id'], $sfe['sfe_fm_id'], $sfe['sfe_gp_id']);
 			foreach ($sfe['sfa'] as $key => $sfa) {
