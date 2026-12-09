@@ -438,6 +438,12 @@ class ShowUser extends UMS_Controller{
 	}
 	
 	public function submitAdmin(){
+	// security fix F1: this writes UsAdmin/UsActive for an arbitrary UsID and had no
+	// login/role check at all, so anyone (even without a session) could grant
+	// themselves or anyone else full admin.
+		if (!$this->checkUser() || !$this->session->userdata('UsAdmin')) {
+			show_error('ไม่มีสิทธิ์ดำเนินการ', 403);
+		}
 	// Save Backup data
 		$old = $this->m_umuser->get_by_id($this->input->post('UsID'))->row_array();
 		$oldsql = "(".$old['UsID'].",".$old['UsName'].",".$old['UsLogin'].",".$old['UsPassword'].",".$old['UsPsCode'].",".$old['UsWgID'].",".$old['UsQsID'].",".$old['UsAnswer'].",".$old['UsEmail'].",".$old['UsActive'].",".$old['UsAdmin'].",".$old['UsDesc'].",".$old['UsPwdExpDt'].",".$old['UsUpdDt'].",".$old['UsUpdDt'].",".$old['UsUpdUsID'].",".$old['UsSessionID'].",".$old['UsDpID'].")";
