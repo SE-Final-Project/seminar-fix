@@ -26,7 +26,7 @@ class Student_status extends Sms_controller
 	public function index(){
 		$this->load->model($this->config->item("sms_folder")."m_sms_theme", "mst");
 		$data["rs_thm"] = $this->mst->get_all();
-		$data['session_usId'] = ($this->input->post('student_id')) ? $this->input->post('student_id') : $this->session->userdata("UsID");
+		$data['session_usId'] = $this->resolveStudentId($this->input->post('student_id'));
 		$data['student_code'] = $this->mss->get_person_details($data['session_usId'])->row()->ps_code;
 		// pre($data["rs_thm"]->result());
 		$this->output($this->config->item("sms_folder")."index/v_seminar_student_status",$data);
@@ -42,7 +42,7 @@ class Student_status extends Sms_controller
  * @Update Date 2562-01-09
 */
   public function get_person_details_for_ajax(){
-    $session_usId = ($this->input->post('student_id')) ? $this->input->post('student_id') : $this->session->userdata("UsID");
+    $session_usId = $this->resolveStudentId($this->input->post('student_id'));
     $qu_ps_detail = $this->mss->get_person_details($session_usId);
 	// pre( $qu_ps_detail->result());
     $qu_ps_detail = $qu_ps_detail->result();
