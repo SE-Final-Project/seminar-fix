@@ -73,11 +73,11 @@
 								<?php }
 									else if($row->pro_title != NUll && $row->pro_active_status == 'Y'){?>
 									<input type="text" cols="20" rows="2" class="form-control popovers" name="jou_index" id="jou_index"
-									placeholder="ไม่มีข้อมูล" data-trigger="hover" data-toggle="popover" value="<?php echo $row->pro_title; ?>" disabled >
+									placeholder="ไม่มีข้อมูล" data-trigger="hover" data-toggle="popover" value="<?php echo htmlspecialchars($row->pro_title); ?>" disabled >
 								<?php }
 									else if($row->jou_title != NUll && $row->jou_active_status == 'Y'){ ?>
 									<input type="text" cols="20" rows="2" class="form-control popovers" name="jou_index" id="jou_index"
-									placeholder="ไม่มีข้อมูล" data-trigger="hover" data-toggle="popover" value="<?php echo $row->jou_title; ?>" disabled >
+									placeholder="ไม่มีข้อมูล" data-trigger="hover" data-toggle="popover" value="<?php echo htmlspecialchars($row->jou_title); ?>" disabled >
 									<?php }//get Journal title
 									?>
 							</div>
