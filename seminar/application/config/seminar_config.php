@@ -48,6 +48,7 @@ $config["tt_decline"] 	= "ไม่ยอมรับ";
 //************** GpId ของ Actors ที่ใช้ในระบบ  ******************//
 $config["act_course"] 	= "10005"; //ผู้จัดการรายวิชาสัมมนา
 $config["act_advisor"] 	= "10006";	//อาจารย์ที่ปรึกษา
+$config["session_default_gp_id"] = 142; // placeholder group every seminar day is attached to (Seminar_session::insert); was hardcoded
 $config["act_seminar"] 	= "10004";	//ผู้สัมมนา
 
 //************** Color  ******************//
