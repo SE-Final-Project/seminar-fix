@@ -37,6 +37,10 @@ $imgAdd = array(
 	* @Create Date 2560-10-18
 	*/
 function check_form(form_id,type){
+	// double-submit fix: ignore a second click (or a fast double-click) while the
+	// first one is still being submitted - this is a plain page-navigation form
+	// post, not AJAX, so nothing else was stopping two clicks from sending it twice.
+	if (window.__sms_submitting) { return; }
 	var check_frm = validate_form(form_id); //  check validate
 	var ij = document.getElementById('jou_index').value; // ijสำหรับ get ค่า jou_index
 	var ip = document.getElementById('pro_index').value; // ip สำหรับ get ค่า  pro_index
@@ -53,6 +57,8 @@ function check_form(form_id,type){
 			return;
 		}
 	}
+	window.__sms_submitting = true;
+	$(".btn_iserl").prop("disabled", true).css("pointer-events", "none");
 	$("#tmp_form").val(form_id);
 	submit_form()
 }//endcheck_form

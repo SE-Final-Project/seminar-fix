@@ -13,6 +13,20 @@ include_once("Da_sms_proceed.php");
 
 class M_sms_proceed extends Da_sms_proceed {
 	/*
+	* get_recent_duplicate_id
+	* pro_id of this person's proceeding with the same title submitted in the
+	* last 10 seconds, or false - used to drop an accidental double-submit
+	* (double-click or network retry) instead of inserting the same topic twice
+	* @author	security fix, double-post guard
+	*/
+	function get_recent_duplicate_id($ps_id, $title) {
+		$sql = "SELECT pro_id FROM ".$this->db_sms.".".$this->config->item("prefix_db")."proceeding
+				WHERE pro_ps_id = ? AND pro_title = ? AND pro_datetime >= DATE_SUB(NOW(), INTERVAL 10 SECOND)
+				ORDER BY pro_id DESC LIMIT 1";
+		$row = $this->db_SMS->query($sql, array($ps_id, $title))->row();
+		return $row ? $row->pro_id : false;
+	}
+	/*
 	* get_all
 	* Show data all
 	* @input	-
