@@ -259,7 +259,7 @@ foreach($ch_jou -> result() as $key=>$jo){
 																			$topic_type = "J";
 																			 ?>
 																<td class="col-md-2"><center>jounal</center></td>
-																<td><center><?php echo $value->jou_title; ?></center></td>
+																<td><center><?php echo htmlspecialchars($value->jou_title); ?></center></td>
 																<td class="col-md-2"><center>
 																	<a href = "<?php echo base_url()."index.php/".$this->config->item('sms_folder')."preview/download/".$value->ps_id."/".$value->jou_id."/1"; ?>">
 																		<button type="button" class="btn btn-danger" data-toggle="modal" data-target="#">PDF</button>
@@ -275,7 +275,7 @@ foreach($ch_jou -> result() as $key=>$jo){
 																			$topic_type = "P";
 																			 ?>
 																<td class="col-md-2"><center>proceeding</center></td>
-																<td><center><?php echo $value->pro_title; ?></center></td>
+																<td><center><?php echo htmlspecialchars($value->pro_title); ?></center></td>
 																<td class="col-md-2">
 																	<center><a href = "<?php echo base_url()."index.php/".$this->config->item('sms_folder')."preview/download/".$value->ps_id."/".$value->pro_id."/2"; ?>">
 																		<button type="button" class="btn btn-danger" data-toggle="modal" data-target="#">PDF</button>
@@ -373,7 +373,7 @@ foreach($ch_jou -> result() as $key=>$jo){
 							<td class="col-md-2"><center>journal</center></td>
 
 
-									<td ><center> <?php echo $value->jou_title; ?> </center></td>
+									<td ><center> <?php echo htmlspecialchars($value->jou_title); ?> </center></td>
 									<td class="col-md-2">
 										<center><a href = "<?php echo base_url()."index.php/".$this->config->item('sms_folder')."preview/download/".$value->ps_id."/".$value->jou_id."/1"; ?>">
 											<button type="button" class="btn btn-danger" data-toggle="modal" data-target="#">PDF</button>
@@ -390,7 +390,7 @@ foreach($ch_jou -> result() as $key=>$jo){
 							<td class="col-md-2"><center>proceeding</center></td>
 
 
-									<td > <center><?php echo $value->pro_title; ?> </center> </td>
+									<td > <center><?php echo htmlspecialchars($value->pro_title); ?> </center> </td>
 									<td class="col-md-2">
 									<center><a href = "<?php echo base_url()."index.php/".$this->config->item('sms_folder')."preview/download/".$value->ps_id."/".$value->pro_id."/2"; ?>">
 											<button type="button" class="btn btn-danger" data-toggle="modal" data-target="#">PDF</button>
