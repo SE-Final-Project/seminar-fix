@@ -89,6 +89,23 @@ class Doc_post_document extends Sms_controller
 					echo $message;
 					//redirect($this->config->item("sms_folder").'doc_post_document');
 				}
+
+				// security fix F5: the saved extension used to come straight from the
+				// client-supplied Content-Type header (spoofable, no allow-list at all -
+				// verified live that this let the server write an arbitrary .php file).
+				// Instead, require a .pptx/.ppt filename AND check the real file's magic
+				// bytes so a renamed/mislabeled file can't pass as a slide deck.
+				$ext_presentation = strtolower(pathinfo($_FILES['pos_presentation']['name'], PATHINFO_EXTENSION));
+				$sig = @file_get_contents($_FILES['pos_presentation']['tmp_name'], false, null, 0, 8);
+				$is_pptx_sig = substr($sig, 0, 4) === "PK\x03\x04"; // .pptx is a zip/OOXML container
+				$is_ppt_sig  = substr($sig, 0, 8) === "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1"; // legacy .ppt (OLE2)
+				$valid_ext   = ($ext_presentation === 'pptx' && $is_pptx_sig) || ($ext_presentation === 'ppt' && $is_ppt_sig);
+				if ($valid_file && !$valid_ext) {
+					$valid_file = false;
+					$message = 'ขออภัย! รองรับเฉพาะไฟล์ .pptx หรือ .ppt ที่เป็นเอกสารจริงเท่านั้น';
+					echo $message;
+				}
+
 				//if the file has passed the test
 				if ($valid_file) {
 
@@ -98,9 +115,8 @@ class Doc_post_document extends Sms_controller
 
 					$date = date("Y") . date("m") . date("d"); //สร้างวันที่เก็บไว้ใน $date 1
 
-					//ตัดนามสกุลไฟล์
-					$type_presentation = explode(".", $_FILES['pos_presentation']['type']);
-					$type2_presentation = explode("/", $type_presentation[0]);
+					// นามสกุลไฟล์ (ตรวจสอบแล้วด้านบนว่าเป็น pptx/ppt จริง - ไม่ใช้ client Content-Type อีกต่อไป)
+					$type2_presentation = array(1 => $ext_presentation);
 					//echo $type2_presentation[1]; die;
 
 					$numpp = 0;

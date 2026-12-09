@@ -26,6 +26,19 @@ class M_sms_journal extends Da_sms_journal {
 		return $this->db_SMS->query("SELECT jou_id FROM ".$this->db_sms.".".$this->config->item("prefix_db")."journal WHERE jou_ps_id = '".$ps_id."' ORDER BY `sms_journal`.`jou_id` DESC LIMIT 1");
 	}
 	/*
+	* has_recent_duplicate
+	* true if this person already submitted a journal with the same title in the
+	* last 10 seconds - used to drop an accidental double-submit (double-click or
+	* network retry) instead of inserting the same topic twice
+	* @author	security fix, double-post guard
+	*/
+	function has_recent_duplicate($ps_id, $title) {
+		$sql = "SELECT jou_id FROM ".$this->db_sms.".".$this->config->item("prefix_db")."journal
+				WHERE jou_ps_id = ? AND jou_title = ? AND jou_datetime >= ?
+				LIMIT 1";
+		return $this->db_SMS->query($sql, array($ps_id, $title, date('Y-m-d H:i:s', time() - 10)))->num_rows() > 0;
+	}
+	/*
 	* get_source
 	* Show data source
 	* @input	-

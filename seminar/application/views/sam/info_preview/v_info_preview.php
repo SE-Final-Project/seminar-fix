@@ -154,7 +154,7 @@ $(document).ready(function(){
 																<tr>
 																		<td class="text-center"><?php echo $i; ?></td><!-- sequence number -->
 																		<td><?php echo $row->jou_index;?></td><!-- show index-->
-																		<td><?php echo $row->jou_title;?></td><!-- show title -->
+																		<td><?php echo htmlspecialchars($row->jou_title);?></td><!-- show title -->
 																		<td><center>
 																			<?php if($row->jou_year == 0){ // show  Year of publication
 																				echo "N/A";
@@ -274,7 +274,7 @@ $(document).ready(function(){
 																<tr>
 																		<td><center><?php echo $i;?></center></td>
 																		<td><?php echo $rows->pro_index;?></td><!-- show index-->
-																		<td><?php echo $rows->pro_title;?></td>
+																		<td><?php echo htmlspecialchars($rows->pro_title);?></td>
 																		<td><center><?php
 																			if($rows->pro_year == 0 ){
 																				echo "N/A";

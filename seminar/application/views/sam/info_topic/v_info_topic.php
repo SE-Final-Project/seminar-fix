@@ -37,6 +37,10 @@ $imgAdd = array(
 	* @Create Date 2560-10-18
 	*/
 function check_form(form_id,type){
+	// double-submit fix: ignore a second click (or a fast double-click) while the
+	// first one is still being submitted - this is a plain page-navigation form
+	// post, not AJAX, so nothing else was stopping two clicks from sending it twice.
+	if (window.__sms_submitting) { return; }
 	var check_frm = validate_form(form_id); //  check validate
 	var ij = document.getElementById('jou_index').value; // ijสำหรับ get ค่า jou_index
 	var ip = document.getElementById('pro_index').value; // ip สำหรับ get ค่า  pro_index
@@ -53,6 +57,8 @@ function check_form(form_id,type){
 			return;
 		}
 	}
+	window.__sms_submitting = true;
+	$(".btn_iserl").prop("disabled", true).css("pointer-events", "none");
 	$("#tmp_form").val(form_id);
 	submit_form()
 }//endcheck_form
@@ -883,13 +889,13 @@ function active_butt(){
 				echo "<option disabled>---Jounal---</option>";
 				foreach ($rs_prep1->result() as $key => $value) {
 					if($user == $value->jou_ps_id){
-						echo $value->jou_title."<option value=".$value->jou_index.">".$value->jou_title."</option>";
+						echo htmlspecialchars($value->jou_title)."<option value=".htmlspecialchars($value->jou_index).">".htmlspecialchars($value->jou_title)."</option>";
 					}
 				}
 				echo "<option disabled>---Proceedings---</option>";
 				foreach ($rs_prep2->result() as $key => $value) {
 					if($user == $value->pro_ps_id){
-						echo $value->pro_title."<option value=".$value->pro_index.">".$value->pro_title."</option>";
+						echo htmlspecialchars($value->pro_title)."<option value=".htmlspecialchars($value->pro_index).">".htmlspecialchars($value->pro_title)."</option>";
 					}
 				}
 				echo "</select>";
@@ -924,7 +930,7 @@ function active_butt(){
 					if($user == $value->jou_ps_id){ ?>
 					<tr>
 						<td><center>Journal</center></td>
-						<td><?php echo $value->jou_title; ?></td>
+						<td><?php echo htmlspecialchars($value->jou_title); ?></td>
 						<td><center><?php if($value->jou_status == 'N'){ echo "<font style=\"color:red;\">ไม่อนุมัติ</font>";}
 									else if($value->jou_status == 'W' && $value->jou_active_status == 'Y'){ echo "<font style=\"color:#FA8006;\">รออนุมัติ</font>";}?></center></td>
 						<td><center>
@@ -938,7 +944,7 @@ function active_butt(){
 					if($user == $value->pro_ps_id){?>
 					<tr>
 						<td><center>Proceedings</center></td>
-						<td><?php echo $value->pro_title; ?></td>
+						<td><?php echo htmlspecialchars($value->pro_title); ?></td>
 						<td><center><?php  if($value->pro_status == 'N'){ echo "<font style=\"color:red;\">ไม่อนุมัติ</font>";}
 									else if($value->pro_status=='W'&&$value->pro_active_status=='Y'){ echo "<font style=\"color:#FA8006;\">รออนุมัติ</font>";} ?></center></td>
 						<td><center>

@@ -147,6 +147,14 @@ class Proceeding extends Sms_controller
 		}
 		if(!empty($qu_person["ps_id"])){
 
+			// double-submit fix: same guard as Journal::insert() - the save button
+			// has no disable-on-click protection, so a double-click (or a slow
+			// network retry) used to insert the same topic twice.
+			$dup_pro_id = $this->prep->get_recent_duplicate_id($qu_person["ps_id"], $pro_title);
+			if ($dup_pro_id) {
+				$pro_id = $dup_pro_id;
+			} else {
+
 			$this->prep->pro_id = "";
 			$this->prep->pro_index = $pro_index; //index
 			$this->prep->pro_title = $pro_title; // ชื่อเรื่อง
@@ -163,7 +171,7 @@ class Proceeding extends Sms_controller
 			$this->prep->pro_status = "W"; //  สถานะอนุมัติ
 			$this->prep->pro_active_status = 'N';//สถานะถูกเลือกเพื่อพิจารณา //12/11/60
 			$this->prep->pro_fw_id = '1';
-			$this->prep->pro_datetime = date("Y-m-d H:m:s"); //  วันเวลา
+			$this->prep->pro_datetime = date("Y-m-d H:i:s"); //  วันเวลา
 			$this->prep->pro_ps_id = $qu_person["ps_id"]; // คน
 			$this->prep->pro_source = $pro_source; //  ทีมา
 			/* Start update flow and  status */
@@ -200,6 +208,7 @@ class Proceeding extends Sms_controller
 				$this->jk->insert();
 			}
 
+			}//end get_recent_duplicate_id guard
 
 		}//end check ps_id
 

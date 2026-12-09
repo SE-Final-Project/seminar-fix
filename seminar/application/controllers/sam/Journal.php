@@ -150,6 +150,16 @@ class Journal extends Sms_controller
 		}#check insert
 		if(!empty($qu_person["ps_id"])){
 
+			// double-submit fix: the save button triggers a plain (non-AJAX) form
+			// post with no disable-on-click guard, so clicking twice (or a slow
+			// network retry) sends two near-identical POSTs and used to insert two
+			// rows. If the same person just submitted the same title, treat this
+			// as a repeat of that same click and skip the insert instead of
+			// creating a duplicate.
+			if ($this->prep->has_recent_duplicate($qu_person["ps_id"], $jou_title)) {
+				$jou_id = $this->prep->get_article_id($qu_person["ps_id"])->row()->jou_id;
+			} else {
+
 			$this->prep->jou_id = "";
 			$this->prep->jou_index = $jou_index; //index
 			$this->prep->jou_title = $jou_title; // ชื่อเรื่อง
@@ -160,7 +170,7 @@ class Journal extends Sms_controller
 			$this->prep->jou_status = "W"; //สถานะอนุมัติ
 			$this->prep->jou_active_status = 'N';//สถานะถูกเลือกเพื่อพิจารณา //12/11/60
 			$this->prep->jou_fw_id = '1';
-			$this->prep->jou_datetime = date("Y-m-d H:m:s"); //  วันเวลา
+			$this->prep->jou_datetime = date("Y-m-d H:i:s"); //  วันเวลา
 			$this->prep->jou_ps_id = $qu_person["ps_id"]; // คน
 			$this->prep->jou_source = $jou_source; //  ทีมา
 
@@ -203,6 +213,8 @@ class Journal extends Sms_controller
 				$this->jk->insert();
 
 			}
+
+			}//end has_recent_duplicate guard
 
 		}//end check ps_id
 

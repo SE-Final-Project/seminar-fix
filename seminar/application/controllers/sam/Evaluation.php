@@ -106,10 +106,21 @@ class Evaluation extends Sms_controller {
 
 	public function save_ans_ajax(){
 		$this->load->model("sam/M_sms_group","group");
-		$post_sfe_obj = $this->input->post('post_sfe_obj');
 		$session_usId = $this->session->userdata("UsID");
 		$qu_master = $this->group->search_master($session_usId)->row_array();
+		// security fix F3: this had no login check, no check that the caller is an
+		// advisor at all, and no check that sfe_ps_id belongs to the advisor's own
+		// group - any logged-in user (even a student) could insert a score for any
+		// (even nonexistent) ps_id.
+		if (!$this->checkUser() || empty($qu_master['gp_id'])) {
+			show_error('ต้องเป็นอาจารย์ที่ปรึกษาเท่านั้นจึงประเมินได้', 403);
+		}
+		$post_sfe_obj = $this->input->post('post_sfe_obj');
 		foreach ($post_sfe_obj as $key => $sfe) {
+			$ps = $this->mms->get_current_ps_details($sfe['sfe_ps_id'])->row_array();
+			if (empty($ps) || $ps['gp_id'] != $qu_master['gp_id']) {
+				continue; // นิสิตคนนี้ไม่ได้อยู่ในกลุ่มของอาจารย์ที่ login อยู่
+			}
 			$sfe['sfe_gp_id'] = $qu_master['gp_id'];
 			$current_sfe_id = $this->mms->insert_form_evaluate($sfe['sfe_ps_id'], $sfe['sfe_fm_id'], $sfe['sfe_gp_id']);
 			foreach ($sfe['sfa'] as $key => $sfa) {

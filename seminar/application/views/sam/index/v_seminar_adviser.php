@@ -79,9 +79,9 @@
 															echo "ยังไม่ส่งบทความ";
 														}
 														if($row->jou_title == NUll){
-															echo $row->pro_title;
+															echo htmlspecialchars($row->pro_title);
 														}else{
-															echo $row->jou_title;
+															echo htmlspecialchars($row->jou_title);
 														}
 													?>
 												</td>

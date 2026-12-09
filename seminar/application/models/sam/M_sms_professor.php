@@ -248,7 +248,7 @@ public $ps_person_id;
 	* @Create Date 2562-01-18
 	*/
 	function get_ps($PsID){
-		$sql = "SELECT ps_id,ps_code,ps_name,ps_year,gp_master_name
+		$sql = "SELECT ps_id,ps_code,ps_name,ps_year,gp_master_name,gp_id
 				FROM ".$this->db_sms.".".$this->config->item("prefix_db")."person
 				LEFT JOIN ".$this->db_sms.".".$this->config->item("prefix_db")."group
 				ON ps_gp_id = gp_id
